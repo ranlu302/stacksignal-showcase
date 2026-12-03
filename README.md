@@ -10,7 +10,7 @@ Explore the skills, salaries and requirements in Australian job advertisements, 
 
 </div>
 
-![StackSignal: ridgelines of stacked data rising into one clear signal under the Southern Cross. Generative artwork; no measured data is depicted.](assets/hero-signal.png)
+![StackSignal: a night sky of short brushstrokes after Van Gogh's The Starry Night, with the Southern Cross as haloed gold stars above ridgelines of stacked data that rise into one clear signal. Generative artwork; no measured data is depicted.](assets/hero-signal.png)
 
 ## Why I built it
 
