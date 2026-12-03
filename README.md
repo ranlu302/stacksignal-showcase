@@ -20,7 +20,7 @@ This is a personal project. I built the data pipelines, application, AI workflow
 
 ## Try it in two minutes
 
-1. Open the website and select **AI Analyst**.
+1. Open the website. **Market Overview** starts with a star map that draws each city as a star sized by its number of job advertisements. Then select **AI Analyst**.
 2. Choose “How do data engineer and data analyst jobs differ?” to see a recorded explanation with supporting figures.
 3. Choose “Which jobs can be done fully remotely?” to see labels and links to individual advertisements.
 4. Choose “Which city pays data engineers the most?” to see the analyst decline to rank cities rather than guess, and say what it can compare instead.
@@ -31,7 +31,7 @@ The current library has **ten recorded questions**. Hosted answers are recording
 
 For “Which jobs can be done fully remotely?”, the local application's question router sends the question to the advertisement reader, which finds relevant advertisement passages, reorders them by relevance, and asks the model to label each advertisement **yes**, **no** or **unclear**, with a supporting quote.
 
-Code checks that each quote occurs in its retrieved passage and that the answer's references and numbers have support. If a check fails, the answer is withheld. The public recording shows permitted labels and source links; advertisement passages and quotes stay local.
+Code checks that each quote occurs in its retrieved passage and that the answer's references and numbers have support. If a check fails, the answer is withheld. The public recording shows permitted labels (*unclear* appears as *Not stated*) and source links; advertisement passages and quotes stay local.
 
 This is retrieval-augmented generation (**RAG**): the model receives relevant source material before answering. A matching quote still needs correct interpretation, and the retrieved results do not measure how common a requirement is across the market.
 
@@ -72,9 +72,9 @@ This overview shows the main data and deployment paths. A question router sends 
 
 ### Architecture and technologies
 
-**Data processing:** Python and Polars normalise and deduplicate postings, extract skills through a deterministic taxonomy, and produce Parquet datasets. Every page groups duplicates by one rule: the same requisition, link or source ID, or the same title and employer on two sites within three days. An earlier title-and-week fingerprint merged separate requisitions that shared a title. Job titles join role families by keyword rules, each tested against false matches; the AI engineer and ML engineer families were separated after their advertisements proved to ask for different work (LLM applications and agents versus model training and MLOps). Related posting datasets are published as one generation through an atomic pointer switch; a process lock rejects overlapping writers. Successful ingestion pages are saved individually so earlier captures can be replayed after a later request fails.
+**Data processing:** Python and Polars normalise and deduplicate postings, extract skills through a deterministic taxonomy of 167 skills, and produce Parquet datasets. A skill name that is also an ordinary word, such as “Go” or “Glue”, counts only when it is capitalised and close to another skill; one rule covers them all. Every page groups duplicates by one rule: the same requisition, link or source ID, the same title and employer on two sites within three days, or the same title and employer when one advertisement's text is contained in the other's and any known posting dates are within 30 days. Pairs known to differ, such as another state or requisition, are never joined by text. An earlier title-and-week fingerprint merged separate requisitions that shared a title. Job titles join role families by keyword rules, each tested against false matches; the AI engineer and ML engineer families were separated after their advertisements proved to ask for different work (LLM applications and agents versus model training and MLOps). Related posting datasets are published as one generation through an atomic pointer switch; a process lock rejects overlapping writers. Successful ingestion pages are saved individually so earlier captures can be replayed after a later request fails.
 
-**Application and AI:** Streamlit presents the results, with Pydantic contracts validating structured inputs and outputs. The aggregate analyst reads only the public export. Code calculates skill shares, salary quartiles and role comparisons before the model explains them. Separate Claude API extraction produces structured requirements with evidence quotes; those results do not feed published metrics.
+**Application and AI:** Streamlit presents the results, with Pydantic contracts validating structured inputs and outputs. The aggregate analyst reads only the public export. Code calculates skill shares, salary quartiles and role comparisons before the model explains them. Separate Claude API extraction produces structured requirements with evidence quotes; those results do not feed published metrics. A local log records each analyst and question-routing model call's outcome, tokens, estimated cost and latency, without prompts, replies or advertisement text.
 
 **Retrieval:** SQLite FTS5 provides keyword search, BGE embeddings run through ONNX, and reciprocal-rank fusion combines keyword and semantic results. A MiniLM cross-encoder reranks passages before the advertisement reader receives them. The private index stays local; no vector database service is required.
 
