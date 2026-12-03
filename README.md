@@ -27,6 +27,8 @@ This is a personal project. I built the data pipelines, application, AI workflow
 
 The current library has **ten recorded questions**. Hosted answers are recordings, with no live model calls; the **Figures** tab remains interactive. Open-ended questions and advertisement retrieval run locally.
 
+On a computer or a phone, the page turns from day to night and back in the **System** display mode. Choose **Light** or **Dark** in the menu at the top right to keep it fixed; a device set to reduce motion stays still.
+
 ### One question, from evidence to answer
 
 For “Which jobs can be done fully remotely?”, the local application's question router sends the question to the advertisement reader, which finds relevant advertisement passages, reorders them by relevance, and asks the model to label each advertisement **yes**, **no** or **unclear**, with a supporting quote.
